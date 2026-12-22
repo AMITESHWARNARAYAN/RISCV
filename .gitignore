@@ -1,5 +1,38 @@
-# OpenROAD and Yosys generated output
+# Simulation artifacts & logs
+*.vcd
+sim.out
+*.log
+
+# Bulky intermediate databases & local run directories
+runs/
 drc.rpt
-reports/
-results/
 synth_out/
+reports/**/*.lvsdb
+reports/**/*.lyrdb
+reports/**/*.cir
+reports/**/*.cdl
+reports/**/*.lvs
+reports/**/*.drc
+reports/**/*.lydrc
+reports/**/*.lylvs
+results/*.db
+results/*.odb
+results/*.def
+results/*_route.v
+results/rv32im_asic.sdc
+
+# Keep final signoff summaries, scripts, and GDS
+!reports/rv32im_asic_orfs_12ns_signoff/netgen_blackbox_lvs.rpt
+!reports/rv32im_asic_orfs_12ns_signoff/magic_blackbox_drc_extract.log
+!reports/rv32im_asic_orfs_12ns_signoff/final_timing.rpt
+!reports/rv32im_asic_orfs_12ns_signoff/drc_marker_analysis.md
+!reports/rv32im_asic_orfs_12ns_signoff/sram_bb.spice
+!reports/rv32im_asic_orfs_12ns_signoff/magic_extract_and_drc.tcl
+!results/rv32im_asic_orfs_12ns.gds
+!results/rv32im_asic_orfs_12ns.v
+
+# Python / OS / editor noise
+__pycache__/
+*.pyc
+.DS_Store
+*.swp
