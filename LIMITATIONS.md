@@ -1,55 +1,9 @@
 # Known Limitations
 
-This document lists known limitations of the RV32IM pipelined processor.
+Notes on the scope of the preserved RV32IM Sky130A implementation (`12 ns` run):
 
-## Timing
-
-- Clock target is 10 ns (100 MHz) but WNS is -2.29 ns at TT, 25C, 1.8V
-- Critical path is in the ID stage (branch resolution + register file read + next PC mux)
-- Not optimized for physical tapeout — designed for RTL simulation and ASIC flow exploration
-
-## Physical Implementation
-
-- LVS does not currently pass due to DEF-to-GDS conversion requiring proper LEF layer mapping
-- DRC clean (0 violations) but LVS netlists do not match
-- No GDS output from OpenROAD flow (only DEF and SPICE extracted netlist)
-
-## Pipeline
-
-- Branch resolution happens in ID stage, creating a long combinational path
-- Only 1-cycle branch penalty — mispredicted instructions in IF and ID are flushed
-- No branch prediction (always predicts not-taken)
-
-## Multiply/Divide
-
-- M-extension uses iterative shift-and-add algorithm (32 cycles latency)
-- Not pipelined — stalls entire pipeline while computing
-- No early-out optimization for small operands
-
-## Memory
-
-- No instruction cache — direct ROM access
-- No data cache — direct SRAM access
-- Data memory is 4 KB (4 x 1 KB SRAM macros)
-- Instruction memory is 4 KB (1024 x 32-bit words)
-
-## ISA Coverage
-
-- Implements RV32I base integer instruction set
-- Implements M-extension (MUL, MULH, MULHSU, MULHU, DIV, DIVU, REM, REMU)
-- Does not implement: F/D extensions (floating point), C extension (compressed instructions), A extension (atomics), privilege modes, interrupts, CSR instructions
-
-## Verification
-
-- Testbench uses Icarus Verilog with SystemVerilog assertions
-- 16 regression tests covering R-type, I-type, load/store, branch, jump, multiply, divide
-- No formal verification
-- No coverage metrics collected
-
-## Other
-
-- No debug interface (JTAG)
-- No interrupt controller
-- No power management (clock gating)
-- No scan chain for testability
-- Single-clock domain only
+- **Timing corner scope:** Setup (`+0.052 ns`) and hold (`+0.35 ns`) are verified at the typical corner (`TT, 25 C, 1.8 V`, 83.69 MHz). The 52 ps setup margin is tight; multi-corner PVT closure (SS/FF) has not been completed.
+- **Foundry SRAM macro DRC:** Core logic, routing, and PDN are DRC-clean in both ORFS detailed-route DRC (`0`) and Magic (`0`, macro abstract). Full-chip transistor-level KLayout DRC reports 21 `nsdm`/`psdm` markers strictly inside the pre-built foundry `sky130_sram_1kbyte_1rw1r_8x1024_8` macro cells (`control_logic_r`, `control_logic_rw`, `pinv_8`).
+- **LVS methodology:** Top-level Netgen LVS passes (`Circuits match uniquely`, 8,385 devices, 8,466 nets) with the foundry OpenRAM SRAM treated as a 52-pin blackbox macro (standard SoC macro-integration flow). Full transistor-level LVS inside the OpenRAM GDS itself fails under KLayout due to known open-pdks port-1 extraction issues.
+- **M-extension:** Iterative shift-and-add multiplier/divider (32 cycles, stalls pipeline while busy, no early-out).
+- **ISA & features:** Covers RV32I + M (no F/D/C/A extensions, CSRs, interrupts, caches, JTAG, or scan chain).
